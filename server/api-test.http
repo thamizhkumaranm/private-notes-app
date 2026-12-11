@@ -1,0 +1,101 @@
+### Login
+# @name login
+POST http://localhost:3000/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "test@example.com",
+  "password": "secret123"
+}
+
+### Current user
+GET http://localhost:3000/api/auth/me
+Authorization: Bearer {{login.response.body.$.token}}
+
+### Create note
+POST http://localhost:3000/api/notes
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.$.token}}
+
+{
+  "title": "My first private note",
+  "content": "This note belongs to the logged-in user."
+}
+
+### Get current user's notes
+GET http://localhost:3000/api/notes
+Authorization: Bearer {{login.response.body.$.token}}
+
+### Get one owned note
+GET http://localhost:3000/api/notes/1
+Authorization: Bearer {{login.response.body.$.token}}
+
+### Update owned note
+PUT http://localhost:3000/api/notes/1
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.$.token}}
+
+{
+  "title": "Updated private note",
+  "content": "Only the owner should be able to update this."
+}
+
+### Create disposable note
+POST http://localhost:3000/api/notes
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.$.token}}
+
+{
+  "title": "Delete me",
+  "content": "This note is only for testing delete."
+}
+
+### Delete owned note
+DELETE http://localhost:3000/api/notes/3
+Authorization: Bearer {{login.response.body.$.token}}
+
+
+### No token test
+GET http://localhost:3000/api/notes/1
+
+### Signup second user
+POST http://localhost:3000/api/auth/signup
+Content-Type: application/json
+
+{
+  "name": "Second User",
+  "email": "second@example.com",
+  "password": "secret456"
+}
+
+
+### Login second user
+# @name loginSecond
+POST http://localhost:3000/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "second@example.com",
+  "password": "secret456"
+}
+
+### Try accessing another user's note
+GET http://localhost:3000/api/notes/1
+Authorization: Bearer {{loginSecond.response.body.$.token}}
+
+
+### LOGIN
+POST http://localhost:3000/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "second@example.com",
+  "password": "secret456"
+}
+
+@baseUrl = http://localhost:3000
+@token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjMsImlhdCI6MTc5Njk2ODg5NiwiZXhwIjoxNzk2OTcyNDk2fQ._wb_hHj6zbs19G5l_h4s0iJNJOkFTOduhv61Trks0UY
+
+### GET SINGLE NOTE
+GET {{baseUrl}}/api/notes/
+Authorization: Bearer {{token}}
